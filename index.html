@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Calcolatore gratuito per PMI manifatturiere: costo pieno orario e margine sul cliente principale. I dati restano nel browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quanto ti costa davvero un'ora di lavoro?">
+<meta property="og:description" content="Calcolatore gratuito per PMI manifatturiere: costo pieno orario e margine sul cliente principale. I dati restano nel browser.">
+<meta property="og:image" content="https://andrea-milaneschi.github.io/calcolatore-costo-orario/anteprima.png">
+<meta property="og:url" content="https://andrea-milaneschi.github.io/calcolatore-costo-orario/">
+<meta name="author" content="Andrea Milaneschi">
+
+<title>Costo di un'ora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, a money tool for a manufacturing business owner, newspaper graphics-desk standard
+   IDEA a costing sheet that answers back: type your numbers, read the verdict on your biggest client
+   PICTURE euro per hour bars (main client, other clients) against a full-cost line: left of it you lose, right you earn
+   COLOUR pale pink ground, ink, claret for losses and the main client, teal for gains; night brown-black
+   TYPE Libre Franklin 800 for title and verdict, Libre Franklin for text
+   LAYOUT laptop: title, then inputs (left) and live verdict with chart (right), offer band below. Phone: title, verdict, inputs, offer */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff3ef,#261d19);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e5450,#b8aaa3);--rule:light-dark(#e9c3b8,#3d302a);--teal:light-dark(#0d7680,#4fb3bb);--claret:light-dark(#990f3d,#e0587f);--quiet:light-dark(#b9a39c,#6f5f58)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;max-width:20ch}
+h2{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.1;letter-spacing:-.015em;margin:0 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 4px}
+p{margin:0 0 12px;max-width:66ch}
+.sub{color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.desk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;margin-top:20px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:20px}
+.f{margin-bottom:14px}
+.f label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.f small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.in{display:flex;align-items:center;border:1px solid var(--mute);border-radius:4px;background:var(--bg)}
+.in input{flex:1;font:16px "Libre Franklin",sans-serif;padding:10px 12px;border:0;background:transparent;color:var(--ink);min-height:44px;width:100%;font-variant-numeric:tabular-nums}
+.in span{padding:0 12px;color:var(--mute);white-space:nowrap}
+.in:focus-within{outline:2px solid var(--teal);outline-offset:1px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button,.cta{font:600 15px "Libre Franklin",sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+button:focus-visible,.cta:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.cta{background:var(--ink);color:var(--bg)}
+.cta:hover{background:var(--claret);border-color:var(--claret)}
+.result{position:sticky;top:12px;align-self:start}
+.verdict{font-weight:800;font-size:clamp(26px,3.4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.loss{color:var(--claret)}.gain{color:var(--teal)}
+.fig{position:relative;min-height:220px;margin:14px 0 6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px "Libre Franklin",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .ax{fill:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border-top:1px solid var(--rule);padding-top:12px}
+.figs div{font-size:14px;color:var(--mute)}
+.figs b{display:block;font-size:24px;color:var(--ink);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.offer{background:var(--ink);color:var(--bg)}
+.offer .sub{color:color-mix(in srgb,var(--bg) 75%,var(--ink))}
+.offer .cta{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.offer .cta:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+.offer button{border-color:var(--bg);color:var(--bg)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:18px 0 22px}
+.cols h3{margin-top:0}
+.mail{font-weight:700;overflow-wrap:anywhere}
+#msg{min-height:1.5em;font-size:14px;margin-top:8px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 10px;border-radius:4px;opacity:0;transition:opacity .12s;z-index:9;max-width:260px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.desk{grid-template-columns:minmax(0,1fr)}.result{position:static;order:-1}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs{gap:8px}.figs b{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Quanto ti costa davvero un'ora di lavoro, e quanto ti paga il tuo cliente più grande?</h1>
+<p class="sub">Inserisci sei numeri del tuo ultimo bilancio e due sul tuo cliente principale. Il conto si fa qui, nel tuo browser: nessun dato viene inviato.</p>
+</div></header>
+
+<main class="band"><div class="wrap desk">
+<form class="panel" id="form" autocomplete="off">
+<p class="small" style="margin-bottom:14px">Già compilato con i dati di un'azienda di esempio: sostituiscili con i tuoi.</p>
+<div class="f"><label for="rev">Fatturato annuo</label><div class="in"><input id="rev" type="number" min="0" step="1000" inputmode="numeric"><span>€</span></div></div>
+<div class="f"><label for="mat">Materiali e lavorazioni esterne</label><div class="in"><input id="mat" type="number" min="0" step="1000" inputmode="numeric"><span>€</span></div><small>I costi che crescono con quello che produci</small></div>
+<div class="f"><label for="pers">Costo del personale</label><div class="in"><input id="pers" type="number" min="0" step="1000" inputmode="numeric"><span>€</span></div><small>Totale, compresi uffici e TFR</small></div>
+<div class="f"><label for="fix">Altri costi fissi</label><div class="in"><input id="fix" type="number" min="0" step="1000" inputmode="numeric"><span>€</span></div><small>Affitti, energia, servizi generali, consulenze</small></div>
+<div class="f"><label for="hrs">Ore lavorate in produzione in un anno</label><div class="in"><input id="hrs" type="number" min="1" step="100" inputmode="numeric"><span>ore</span></div><small>Se non le sai: addetti di produzione × 1.600</small></div>
+<h3>Il tuo cliente principale</h3>
+<div class="f"><label for="crev">Quanto ti fattura in un anno</label><div class="in"><input id="crev" type="number" min="0" step="1000" inputmode="numeric"><span>€</span></div></div>
+<div class="f"><label for="cmat">Materiali e lavorazioni esterne per lui</label><div class="in"><input id="cmat" type="number" min="0" step="1000" inputmode="numeric"><span>€</span></div></div>
+<div class="f"><label for="chrs">Ore di produzione dedicate a lui</label><div class="in"><input id="chrs" type="number" min="0" step="100" inputmode="numeric"><span>ore</span></div><small>Una stima va bene: la quota delle ore sul totale</small></div>
+<div class="btns"><button type="button" id="ex">Rimetti l'esempio</button><button type="button" id="clr">Svuota</button></div>
+</form>
+
+<section class="result" aria-live="polite">
+<p class="verdict" id="verdict"></p>
+<p class="sub" id="detail"></p>
+<div class="fig"><svg id="chart" role="img" aria-label="Valore per ora del cliente principale e degli altri clienti rispetto al costo pieno di un'ora"></svg></div>
+<p class="small">Valore per ora: fatturato meno materiali e lavorazioni esterne, diviso le ore. La linea è il costo pieno di un'ora: personale più costi fissi, diviso le ore.</p>
+<div class="figs">
+<div><b id="k-cost">–</b>Costo pieno di un'ora</div>
+<div><b id="k-min">–</b>Prezzo minimo per il cliente principale<span id="k-min-d"></span></div>
+<div><b id="k-res">–</b>Risultato prima di ammortamenti</div>
+</div>
+</section>
+</div></main>
+
+<section class="band offer" id="offerta"><div class="wrap">
+<h2>Questo è il conto in grande. Cliente per cliente è un'altra storia.</h2>
+<p class="sub">Con i bilanci e i dati del tuo gestionale costruisco lo stesso conto per ogni cliente, articolo e commessa, e un cruscotto che si aggiorna ogni mese.</p>
+<div class="cols">
+<div><h3>Check-up</h3><p class="sub">Bilancio riclassificato, indici, flussi di cassa e le 3–5 cose da sistemare. 1–2 settimane.</p></div>
+<div><h3>Marginalità</h3><p class="sub">Costo pieno e margine per cliente, articolo e commessa, dai dati del gestionale. 3–4 settimane.</p></div>
+<div><h3>Cruscotto mensile</h3><p class="sub">I tuoi numeri aggiornati ogni mese, con budget e scostamenti, per decidere prezzi e clienti.</p></div>
+</div>
+<div class="btns"><a class="cta" id="mailto" href="mailto:andreamilaneschi95@gmail.com">Prenota 20 minuti gratuiti</a><button type="button" id="copy">Copia il tuo riepilogo</button></div>
+<p class="sub" style="margin-top:12px">Scrivimi a <span class="mail">andreamilaneschi95@gmail.com</span>. Se vuoi, incolla nella mail il riepilogo del calcolo.</p>
+<div id="msg" role="status"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Andrea Milaneschi · Controllo di gestione e analisi dei dati per PMI manifatturiere · Valdarno e provincia di Arezzo</div></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const IDS=['rev','mat','pers','fix','hrs','crev','cmat','chrs'];
+const EX={rev:4100000,mat:1520000,pers:1790000,fix:429000,hrs:40625,crev:1600000,cmat:630000,chrs:20000};
+const eur=v=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'}).format(v);
+const eur1=v=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',minimumFractionDigits:1,maximumFractionDigits:1}).format(v);
+const pct=v=>new Intl.NumberFormat('it-IT',{maximumFractionDigits:1}).format(v*100)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='costo-ora-v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||EX}catch(e){return EX}};
+const save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
+const fill=v=>IDS.forEach(k=>{$(k).value=v[k]??''});
+const read=()=>Object.fromEntries(IDS.map(k=>[k,parseFloat($(k).value)||0]));
+let last=null;
+
+function calc(v){
+  if(!(v.hrs>0)||!(v.rev>0))return null;
+  const cost=(v.pers+v.fix)/v.hrs;
+  const vaAll=(v.rev-v.mat)/v.hrs;
+  const ch=Math.min(v.chrs,v.hrs),hasC=v.crev>0&&ch>0;
+  const vaC=hasC?(v.crev-v.cmat)/ch:null;
+  const oh=v.hrs-ch;
+  const vaO=hasC&&oh>0?((v.rev-v.mat)-(v.crev-v.cmat))/oh:null;
+  const resC=hasC?(vaC-cost)*ch:null;
+  const minP=hasC?v.cmat+ch*cost:null;
+  const res=v.rev-v.mat-v.pers-v.fix;
+  return{cost,vaAll,vaC,vaO,resC,minP,res,ch,hasC,v};
+}
+function render(){
+  const v=read();save(v);const r=calc(v);last=r;
+  if(!r){$('verdict').textContent='Inserisci fatturato e ore lavorate.';$('verdict').className='verdict';$('detail').textContent='';$('chart').innerHTML='';['k-cost','k-min','k-res'].forEach(k=>$(k).textContent='–');return}
+  if(r.hasC){
+    const per=r.vaC-r.cost;
+    $('verdict').className='verdict '+(per<0?'loss':'gain');
+    $('verdict').textContent=per<0?`Sul tuo cliente principale perdi ${eur(Math.abs(r.resC))} l'anno`:`Il tuo cliente principale ti lascia ${eur(r.resC)} l'anno`;
+    $('detail').textContent=`Ogni ora per lui vale ${eur1(r.vaC)}, ma un'ora ti costa ${eur1(r.cost)}`+(r.vaO!==null?`; quelle per gli altri clienti valgono ${eur1(r.vaO)}.`:'.');
+  }else{
+    const per=r.vaAll-r.cost;
+    $('verdict').className='verdict '+(per<0?'loss':'gain');
+    $('verdict').textContent=`Ogni ora di produzione ti ${per<0?'costa':'lascia'} ${eur1(Math.abs(per))}`;
+    $('detail').textContent='Aggiungi i numeri del cliente principale per vedere quanto ti rende.';
+  }
+  $('k-cost').textContent=eur1(r.cost)+'/h';
+  $('k-min').textContent=r.hasC?eur(r.minP):'–';
+  $('k-min-d').textContent=r.hasC&&v.crev>0?` (${r.minP>=v.crev?'+':'−'}${pct(Math.abs(r.minP/v.crev-1))} su oggi)`:'';
+  $('k-res').textContent=eur(r.res);
+  $('k-res').className=r.res<0?'loss':'';
+  draw();
+}
+function draw(){
+  const s=$('chart'),r=last;if(!r){s.innerHTML='';return}
+  const W=s.clientWidth,H=s.clientHeight,narrow=W<520;
+  const rows=r.hasC?[['Cliente principale',r.vaC,1],['Altri clienti',r.vaO],['Media azienda',r.vaAll]].filter(x=>x[1]!==null):[['Media azienda',r.vaAll]];
+  const lw=narrow?108:150,rw=70,m={t:26,b:10},iw=W-lw-rw,mx=Math.max(r.cost,...rows.map(x=>x[1]),1)*1.1;
+  const x=v=>lw+Math.max(0,v)/mx*iw,rh=(H-m.t-m.b)/rows.length,bh=Math.min(30,rh*.55);
+  const cx=x(r.cost);
+  let o=`<line x1="${cx}" x2="${cx}" y1="${m.t-6}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>`;
+  o+=`<text x="${cx}" y="${m.t-10}" text-anchor="${cx>W-120?'end':'middle'}" class="ax">Costo pieno ${esc(eur1(r.cost))}</text>`;
+  rows.forEach(([n,v,hot],i)=>{
+    const y=m.t+i*rh+(rh-bh)/2,col=v<r.cost?'var(--claret)':'var(--teal)';
+    o+=`<text x="0" y="${y+bh/2+5}">${esc(narrow?n.replace('Cliente principale','Principale'):n)}</text>`;
+    o+=`<rect x="${lw}" y="${y}" width="${Math.max(2,x(v)-lw)}" height="${bh}" rx="3" fill="${col}" opacity="${hot?1:.7}" data-tip="${esc(n)}: ${esc(eur1(v))} per ora"/>`;
+    o+=`<text x="${x(v)+8}" y="${y+bh/2+5}" font-weight="700">${esc(eur1(v))}</text>`;
+  });
+  s.innerHTML=o;
+}
+function summary(){
+  const r=last;if(!r)return'';const v=r.v;
+  return ['Il mio calcolo del costo orario:',`- Costo pieno di un'ora: ${eur1(r.cost)}`,`- Valore medio di un'ora: ${eur1(r.vaAll)}`,r.hasC?`- Cliente principale: ${eur1(r.vaC)} per ora, risultato annuo ${eur(r.resC)}`:'',r.hasC?`- Prezzo minimo per il cliente principale: ${eur(r.minP)} (oggi ${eur(v.crev)})`:'',`- Fatturato ${eur(v.rev)}, ore di produzione ${new Intl.NumberFormat('it-IT').format(v.hrs)}`].filter(Boolean).join('\n');
+}
+function updateMail(){
+  const body=summary()+'\n\nVorrei prenotare 20 minuti per parlarne.';
+  $('mailto').href='mailto:andreamilaneschi95@gmail.com?subject='+encodeURIComponent('Calcolo costo orario: vorrei parlarne')+'&body='+encodeURIComponent(body);
+}
+const tip=$('tip');
+document.addEventListener('pointermove',e=>{const t=e.target.closest('[data-tip]');if(t){tip.textContent=t.dataset.tip;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+14)+'px'}else tip.style.opacity=0});
+IDS.forEach(k=>$(k).addEventListener('input',()=>{render();updateMail()}));
+$('ex').addEventListener('click',()=>{fill(EX);render();updateMail()});
+$('clr').addEventListener('click',()=>{fill({});render();updateMail();$('rev').focus()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary());$('msg').textContent='Riepilogo copiato: incollalo nella mail.'}catch(e){$('msg').textContent='Copia non riuscita: seleziona e copia i numeri a mano.'}});
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+fill(load());render();updateMail();
+}
+</script>
+</body>
+</html>
