@@ -32,9 +32,13 @@ Il calcolatore restituisce:
 
 Il calcolo avviene nel browser. Nessun dato viene inviato o salvato altrove; i valori inseriti restano solo sul dispositivo di chi li usa.
 
+## Check-up gratuito
+
+In fondo alla pagina il pulsante **Ricevi il check-up gratuito** apre una mail già compilata con il riepilogo del calcolo. Chi la invia riceve entro 48 ore lavorative una pagina di lettura dei propri numeri. I dati partono solo se è l'utente a inviare la mail.
+
 ## Contatti
 
-Per fare lo stesso conto cliente per cliente, con i dati del gestionale:
+Per fare lo stesso conto cliente per cliente, con i dati del gestionale, o per costruire gli adeguati assetti richiesti dall'art. 2086 c.c.:
 
 Andrea Milaneschi · Controllo di gestione e analisi dei dati per PMI manifatturiere
 andreamilaneschi95@gmail.com · [LinkedIn](https://it.linkedin.com/in/andrea-milaneschi-a5abab196)
