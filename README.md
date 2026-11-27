@@ -43,4 +43,6 @@ Per fare lo stesso conto cliente per cliente, con i dati del gestionale, o per c
 Andrea Milaneschi · Controllo di gestione e analisi dei dati per PMI manifatturiere
 andreamilaneschi95@gmail.com · [LinkedIn](https://it.linkedin.com/in/andrea-milaneschi-a5abab196)
 
+Sito: [andrea-milaneschi.github.io](https://andrea-milaneschi.github.io/)
+
 <sub>Professione non organizzata in ordini o collegi ai sensi della Legge 14 gennaio 2013, n. 4. Non svolgo attività riservate agli iscritti in albi: revisione e attestazioni sui bilanci, adempimenti fiscali e del lavoro, mediazione creditizia.</sub>
